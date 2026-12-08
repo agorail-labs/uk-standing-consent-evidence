@@ -5,7 +5,7 @@ Recurring Payments. An executable case study of whether selected
 resource representations distinguish payment histories with
 different revocation states.**
 
-Version 0.1.5, 8 December 2026. Arjun Garg.
+Version 0.1.6, 8 December 2026. Arjun Garg.
 
 ## The two propositions
 
@@ -344,6 +344,19 @@ for dashboard history is set — its duration is expressly left to
 each firm. This paragraph reports what the guidelines require;
 it does not say what any customer in fact holds.
 
+## What providers document
+
+The standard requires only a cancellation date on the
+dashboards. The public developer documentation of several
+providers of UK variable recurring payments was read for what
+they record about a revocation. Some document a revocation
+time on the mandate or consent itself, one of them with who
+revoked. Others document only the time of a status-change
+event. None states how long these records are kept. These are
+the provider's own records, and the provider is the party
+whose conduct pair A examines. Details, quotations and
+addresses are in docs/PRACTICE.md.
+
 ## What it does not show
 
 - It does not show that any real bank or provider behaves as
@@ -410,6 +423,7 @@ sentence.
 - `spec/` — the published OpenAPI files, verbatim, with the
   publisher's licence text in `spec/LICENCE`.
 - `docs/SOURCES.md` — the sourced statements about the standard.
+- `docs/PRACTICE.md` — what providers' public documentation says about revocation records (added in 0.1.6; documentation only).
 - `THIRD-PARTY-NOTICES.md` — the publisher's copyright and
   permission text for the files in `spec/`.
 - `LICENSE` — Apache License, Version 2.0, for the original code.

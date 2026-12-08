@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-uk-standing-consent-evidence 0.1.5 — executable case study.
+uk-standing-consent-evidence 0.1.6 — executable case study.
 
     Retrospective Revocation Evidence in UK Open Banking Variable
     Recurring Payments. An executable case study of whether selected

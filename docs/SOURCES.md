@@ -129,3 +129,119 @@ Address: https://www.openbanking.org.uk/open-licence
 | statement used | quoted sentence |
 |---|---|
 | The specifications are subject to the publisher's MIT licence | "Unless otherwise stated, all specifications and downloadable reference applications are subject to this MIT Open Licence." The full copyright and permission text is reproduced in `THIRD-PARTY-NOTICES.md` and `spec/LICENCE`. |
+
+## Provider documentation and the SPAA rulebook (added in 0.1.6)
+
+The statements in `docs/PRACTICE.md`, with their documents and
+addresses. These documents are not the publisher's: they are
+each provider's own public developer documentation, and the
+European Payments Council's SPAA scheme rulebook. All read
+8 December 2026. Absence findings are marked as such; there is
+no sentence to quote for an absence.
+
+### TrueLayer
+
+Documents: "Get mandate", API reference —
+https://docs.truelayer.com/reference/get-mandate.md ;
+"Mandate webhooks" —
+https://docs.truelayer.com/docs/mandate-webhooks.md ;
+"Payments API webhook reference" —
+https://docs.truelayer.com/docs/payments-api-webhook-reference.md ;
+"Revoke a payment mandate" —
+https://docs.truelayer.com/docs/revoke-a-payment-mandate.md
+
+| statement used | quoted sentence |
+|---|---|
+| The revoked mandate carries a revocation time | `revoked_at` — "The date and time the mandate was revoked at." (Get mandate, revoked schema) |
+| The source of the revocation is recorded, with two values | `revocation_source` — "An enum identifying who revoked the mandate. Can be one of `"client"`, `"provider"`" (Mandate webhooks) |
+| The revocation event and its time field | "You receive the `mandate_revoked` when you or a banking provider [revoke a mandate]."; `revoked_at` — "An RFC-3339 timestamp of when the mandate was revoked" (Mandate webhooks) |
+| Webhooks are signed | Header `TL-Signature` — "JSON web signature with a detached payload" (Payments API webhook reference) |
+| No history of status changes; no retention period | Absence: no endpoint returning a history of status changes, and no retention period, was found in the pages listed. |
+
+### Tink
+
+Documents: "Initiate your first Sweeping Variable Recurring
+Payment" —
+https://docs.tink.com/resources/payments/variable-recurring-payments/initiate-your-first-sweeping-variable-recurring-payment ;
+"Sweeping VRP mandate statuses" —
+https://docs.tink.com/resources/payments/variable-recurring-payments/vrp-mandate-statuses
+(Production documentation site, docs.tink.com; the same guide
+content was confirmed there on 8 December 2026.)
+
+| statement used | quoted content |
+|---|---|
+| The consent object carries a revocation time | Step 10 example consent object, `"state": "REVOKED"`: `"revokedAt": "2022-12-24T09:41:20.367Z"` |
+| A successful revocation moves the mandate to REVOKED | "When the revocation of a mandate is successful, the mandate status transition to REVOKED." |
+| No source field; no revocation event; no history; no retention period | Absence: no field recording who revoked, no webhook documentation, no status-change history and no retention period was found in the pages listed. (The guide's only retention text concerns the permanent user, not a mandate.) |
+
+### GoCardless
+
+Documents: "Mandate — API Reference" —
+https://docs.gocardless.com/docs/api-reference/mandate ;
+"Mandate Events" —
+https://docs.gocardless.com/docs/collect-payments/events-and-webhooks/mandate-events ;
+"Event — API Reference" —
+https://docs.gocardless.com/docs/api-reference/event ;
+"Stay Up to Date with Webhooks" —
+https://docs.gocardless.com/docs/getting-started/stay-up-to-date-with-webhooks
+
+| statement used | quoted sentence |
+|---|---|
+| No revocation time on the mandate object | Absence: the object's timestamps are `created_at` ("Fixed timestamp, recording when this resource was created."), `verified_at` and `next_possible_charge_date`; no cancelled-at or revoked-at field was found. |
+| The source of a cancellation is recorded on the event | `details.origin` — "Who initiated the event. One of: `bank`: this event was triggered by a report from the banks; `gocardless`: this event was performed by GoCardless automatically; `api`: this event was triggered by an API endpoint; `customer`: this event was triggered by a Customer; `payer`: this event was triggered by a Payer" (Event — API Reference); "Mandates can be cancelled by the customer via their bank, by you via the API, or by GoCardless." (Mandate Events) |
+| Mandate events are webhooks, with an event creation time | "Mandate events are webhook notifications that GoCardless sends whenever a mandate's status changes." (Mandate Events); event `created_at` — "Fixed timestamp, recording when this resource was created." (Event — API Reference) |
+| Webhooks are signed | "The first step when you receive a webhook is to check its signature — this ensures it's genuinely from GoCardless and hasn't been forged" (Stay Up to Date with Webhooks; header `Webhook-Signature`) |
+| A history of a mandate's events is retrievable | `GET /events`, `mandate` filter: "If specified, this endpoint will return all events for the given mandate." (Event — API Reference) |
+| No retention period | Absence: no retention period was found in the pages listed. |
+
+### Token.io
+
+Documents: "Token Open Banking API — Variable Recurring
+Payments" — https://reference.token.io/tag/Variable-Recurring-Payments/ ;
+"Webhooks" —
+https://developer.token.io/talkremit_rest_api_doc/content/e-rest/pis/working-with-webhooks.htm
+
+| statement used | quoted sentence |
+|---|---|
+| The consent-status webhook | "Token.io webhooks notify you when the status changes for… Variable Recurring Payment Initiation and Variable Recurring Payment Consent Setup." (event type `VRP_CONSENT_STATUS_CHANGED`) |
+| No revocation time; no source; no described signing scheme; no history; no retention period | Absence: the consent carries `createdDateTime` and `updatedDateTime`, neither identified as a revocation time; the webhook envelope's `createdAtMs` is the event's creation time and the payload carries no revocation time; no source field was found; a `token-signature` header appears in the examples but the signing scheme is not described on the page read; no status-change history and no retention period was found. |
+
+### Yapily
+
+Documents: "Understanding Consents" —
+https://docs.yapily.com/concepts/consent-lifecycle ;
+"Get Sweeping VRP Consent Details" —
+https://docs.yapily.com/api-reference/variable-recurring-payments/get-sweeping-vrp-consent-details
+
+| statement used | quoted sentence |
+|---|---|
+| The REVOKED status is defined as revocation at the bank | `REVOKED` — "User revoked consent directly at their bank" (Understanding Consents) |
+| No revocation time; no per-record source field; no VRP consent-revoked event; no history; no retention period | Absence: the consent example carries `createdAt` and `authorizedAt` and no revocation time; no per-record source field was found; no VRP consent-revoked webhook event type was found in Yapily's own documentation read; no status-change history and no retention period was found. |
+
+### Plaid (UK)
+
+Documents: "API - Payment Initiation (Europe)" —
+https://plaid.com/docs/api/products/payment-initiation/ ;
+"Managing Consent" —
+https://plaid.com/docs/payment-initiation/variable-recurring-payments/managing-consent/ ;
+"API - Webhook verification" —
+https://plaid.com/docs/api/webhooks/webhook-verification/
+
+| statement used | quoted sentence |
+|---|---|
+| The consent-status webhook and its time field | `CONSENT_STATUS_UPDATE` — "Fired when the status of a payment consent has changed."; `timestamp` — "The timestamp of the update, in ISO 8601 format" (API - Payment Initiation (Europe)) |
+| Webhooks are signed | "Plaid signs all outgoing webhooks so that you can verify the authenticity of any incoming webhooks to your application. A message signature is included in the `Plaid-Verification` header" (API - Webhook verification) |
+| No revocation time on the consent; no source field; no history; no retention period | Absence: the consent response carries `created_at` ("Consent creation timestamp, in ISO 8601 format.") and no revocation time or source field; no status-change history and no retention period was found. |
+
+### SPAA scheme rulebook
+
+Document: SEPA Payment Account Access (SPAA) Scheme Rulebook,
+EPC012-22, version 1.1, date issued 26 June 2023, date
+effective 30 November 2023. European Payments Council.
+Address: https://www.europeanpaymentscouncil.eu/sites/default/files/kb/file/2023-06/EPC012-22%20v1.1%20SEPA%20Payment%20Account%20Access%20Scheme%20Rulebook.pdf
+
+| statement used | section | quoted sentence |
+|---|---|---|
+| No revocation of a consent exists in the rulebook | whole document | Absence: the words "revoke" and "revocation" do not occur in the rulebook. |
+| A cancellation request for a dynamic recurring payment carries only the request reference | §2.1.2.3.2, DS-20 | "AT-A010 Reference of the payment initiation request (API resource ID contained that would be implicitly provided by the API call) (M)" — the dataset's only attribute. |
+| The effect of cancelling a dynamic recurring payment | §2.1.2.3.2, DS-20 remark | "The cancellation of a dynamic recurring payment does not cancel the previously executed transactions. It just stops the recurring payment automation on the Asset Holder's side, avoiding the execution of further transactions." |
