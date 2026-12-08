@@ -1,0 +1,110 @@
+Fixture validation against the published OpenAPI schemas (date-time format checking enabled)
+  spec/vrp-openapi.json — OBL VRP Profile
+  spec/event-notifications-openapi.json — Event Notification API Specification - TPP Endpoints
+  [VALID] A1 consent vs OBDomesticVRPConsentResponse
+  [VALID] A1 payment vs OBDomesticVRPResponse
+  [VALID] A1 payment-details vs OBDomesticVRPDetails
+  [VALID] A2 consent vs OBDomesticVRPConsentResponse
+  [VALID] A2 payment vs OBDomesticVRPResponse
+  [VALID] A2 payment-details vs OBDomesticVRPDetails
+  [VALID] B1 consent vs OBDomesticVRPConsentResponse
+  [VALID] B1 payment vs OBDomesticVRPResponse
+  [VALID] B1 payment-details vs OBDomesticVRPDetails
+  [VALID] B2 consent vs OBDomesticVRPConsentResponse
+  [VALID] B2 payment vs OBDomesticVRPResponse
+  [VALID] B2 payment-details vs OBDomesticVRPDetails
+  [VALID] B1R consent vs OBDomesticVRPConsentResponse
+  [VALID] B1R payment vs OBDomesticVRPResponse
+  [VALID] B1R payment-details vs OBDomesticVRPDetails
+  [VALID] B2R consent vs OBDomesticVRPConsentResponse
+  [VALID] B2R payment vs OBDomesticVRPResponse
+  [VALID] B2R payment-details vs OBDomesticVRPDetails
+  [VALID] B3 consent vs OBDomesticVRPConsentResponse
+  [VALID] B3 payment vs OBDomesticVRPResponse
+  [VALID] B3 payment-details vs OBDomesticVRPDetails
+  [VALID] SD1 payment vs OBDomesticVRPResponse
+  [VALID] SD1 payment-details vs OBDomesticVRPDetails
+  [VALID] SD2 payment vs OBDomesticVRPResponse
+  [VALID] SD2 payment-details vs OBDomesticVRPDetails
+  [VALID] AN1 payment vs OBDomesticVRPResponse
+  [VALID] AN1 payment-details vs OBDomesticVRPDetails
+  [VALID] AN2 payment vs OBDomesticVRPResponse
+  [VALID] AN2 payment-details vs OBDomesticVRPDetails
+  [VALID] B1 revocation event payload vs OBEventNotification1 claims + OBEventSubject1
+  [VALID] B2 revocation event payload vs OBEventNotification1 claims + OBEventSubject1
+  [VALID] B3 revocation event payload vs OBEventNotification1 claims + OBEventSubject1
+  Validator result: all fixtures valid
+
+Tests
+  [PASS] changed timestamp breaks Pair B equality
+  [PASS] malformed date-time rejected (2026-12-07T10:05:00)
+  [PASS] malformed date-time rejected (2026-12-07T25:05:00+00:00)
+  [PASS] missing mandatory field rejected (no ConsentId)
+  [PASS] changed payment time breaks Pair A-same-day equality
+
+Assertions
+  [PASS] A1: P-provider derived True
+  [PASS] A2: P-provider derived False
+  [PASS] B1: P-bank derived True
+  [PASS] B2: P-bank derived False
+  [PASS] B1R: P-bank derived True
+  [PASS] B2R: P-bank derived False
+  [PASS] B3: P-bank derived True
+  [PASS] SD1: P-provider derived True
+  [PASS] SD2: P-provider derived False
+  [PASS] AN1: P-provider derived True
+  [PASS] AN2: P-provider derived False
+  [PASS] Pair A base evidence identical
+  [PASS] Pair A extended evidence differs
+  [PASS] Pair B base evidence identical
+  [PASS] Pair B extended evidence differs
+  [PASS] Pair B (reasons kept) evidence identical
+  [PASS] B3: revocation event toe precedes payment creation
+  [PASS] event subject_type is the dictionary's listed value
+  [PASS] Pair A: provider dashboard shows cancellation only in A2
+  [PASS] Pair A-same-day evidence identical
+  [PASS] Pair A-same-day (second run) evidence differs
+  [PASS] Pair A-next-day provider dashboards differ
+  [PASS] AN1: last payment not after the cancelled date
+  [PASS] AN2: cancelled date precedes the last-payment date
+
+Evidence comparison (byte for byte)
+  A1 base bundle sha256 48793060d5cc13cb…
+  A2 base bundle sha256 48793060d5cc13cb…
+  B1 base bundle sha256 d82ab2b3d81b41af…
+  B2 base bundle sha256 d82ab2b3d81b41af…
+  B1R base bundle sha256 83adc7f5c0739fb7…
+  B2R base bundle sha256 83adc7f5c0739fb7…
+  B3 base bundle sha256 0c6a3ec72a83e7ce…
+  SD1 base bundle sha256 3e80ef4cd2c765f3…
+  SD2 base bundle sha256 3e80ef4cd2c765f3…
+  AN1 base bundle sha256 c9e6ce197b16447b…
+  AN2 base bundle sha256 9a4f01ec8d63dea2…
+
+pair             evidence used                                            identical  finding
+----------------------------------------------------------------------------------------------------------------------
+A                bank consent + payment + payment details                 yes        undecidable
+A (second run)   base evidence + provider's own revocation log            no         evidence differs — but the added record was written by the party being audited (the provider)
+B                bank consent + payment + payment details                 yes        undecidable
+B (second run)   base evidence + bank's revocation event (signed, with toe) no         the added record distinguishes these two histories, if it is available, complete and accurate
+B (reasons kept) bank consent + payment + payment details (reason kept)   yes        undecidable
+A-same-day       bank payment + payment details + both dashboards (consent resource excluded) yes        not distinguished
+A-same-day (2nd run) same evidence + a revocation time on the provider's dashboard entry no         a time would distinguish them; the guidelines require only a date
+A-next-day       provider dashboard: cancelled date vs last-payment date  no         distinguished at date granularity, by a record the provider displays, for as long as it is kept
+
+Timing check (single history B3): revoked at the bank at 10:00, re-authenticated at 10:03, payment created at 10:05. The revocation event's toe (10:00) precedes the payment, and P-bank is TRUE: the event alone does not decide P-bank.
+
+Derived ground truth (from the event lists, by the evaluator):
+  A1: P-provider is TRUE
+  A2: P-provider is FALSE
+  B1: P-bank is TRUE
+  B2: P-bank is FALSE
+  B1R: P-bank is TRUE
+  B2R: P-bank is FALSE
+  B3: P-bank is TRUE
+  SD1: P-provider is TRUE
+  SD2: P-provider is FALSE
+  AN1: P-provider is TRUE
+  AN2: P-provider is FALSE
+
+RESULT: all expected results asserted and matched
