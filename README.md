@@ -350,8 +350,8 @@ The standard requires only a cancellation date on the
 dashboards. The public developer documentation of several
 providers of UK variable recurring payments was read for what
 they record about a revocation. Some document a revocation
-time on the mandate or consent itself, one of them with who
-revoked. Others document only the time of a status-change
+time on the mandate or consent itself, one of them with a
+field for who revoked. Others document only the time of a status-change
 event. None states how long these records are kept. These are
 the provider's own records, and the provider is the party
 whose conduct pair A examines. Details, quotations and

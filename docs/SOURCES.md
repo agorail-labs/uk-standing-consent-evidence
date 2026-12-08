@@ -147,13 +147,18 @@ https://docs.truelayer.com/reference/get-mandate.md ;
 https://docs.truelayer.com/docs/mandate-webhooks.md ;
 "Payments API webhook reference" —
 https://docs.truelayer.com/docs/payments-api-webhook-reference.md ;
-"Revoke a payment mandate" —
-https://docs.truelayer.com/docs/revoke-a-payment-mandate.md
+ "Revoke a payment mandate" —
+https://docs.truelayer.com/docs/revoke-a-payment-mandate.md ;
+"Direct debits" —
+https://docs.truelayer.com/docs/direct-debits.md
 
 | statement used | quoted sentence |
 |---|---|
 | The revoked mandate carries a revocation time | `revoked_at` — "The date and time the mandate was revoked at." (Get mandate, revoked schema) |
 | The source of the revocation is recorded, with two values | `revocation_source` — "An enum identifying who revoked the mandate. Can be one of `"client"`, `"provider"`" (Mandate webhooks) |
+| The field is described in the direct debits guide as an addition for direct debits | "For direct debits, we've added a new `revocation_source` field to the webhook, which tells you whether you (`client`)or the bank (`provider`) have revoked the mandate." (Direct debits, `mandate_revoked` webhook) |
+| A revoked VRP mandate carries the field in the mandate reference | The schema `GetVRPMandateRevokedWithUserDetails` lists `revocation_source` among its required fields, and is a member of the `oneOf` lists of both `GetSweepingMandate` ("Sweeping VRP mandate") and `GetCommercialMandate` ("Commercial VRP mandate"); the field's schema `RevocationSource` is described as "Source for the revocation", with enum values "client" and "provider" (Get mandate) |
+| The signature header's name in the reference | The `WebhookSignatureHeader` parameter is named "Tl-Signature": "A JWS with detached content, verifiable with our public key." (Get mandate, OpenAPI components). The webhook reference guide writes the header as `TL-Signature`. |
 | The revocation event and its time field | "You receive the `mandate_revoked` when you or a banking provider [revoke a mandate]."; `revoked_at` — "An RFC-3339 timestamp of when the mandate was revoked" (Mandate webhooks) |
 | Webhooks are signed | Header `TL-Signature` — "JSON web signature with a detached payload" (Payments API webhook reference) |
 | No history of status changes; no retention period | Absence: no endpoint returning a history of status changes, and no retention period, was found in the pages listed. |
@@ -194,16 +199,27 @@ https://docs.gocardless.com/docs/getting-started/stay-up-to-date-with-webhooks
 | A history of a mandate's events is retrievable | `GET /events`, `mandate` filter: "If specified, this endpoint will return all events for the given mandate." (Event — API Reference) |
 | No retention period | Absence: no retention period was found in the pages listed. |
 
+| Basis for the "mandates generally" prefix in PRACTICE.md | The mandate resource covers VRP mandate types — `mandate_type` possible values include `vrp_commercial` and `vrp_sweeping`, and `consent_parameters` is "(Optional) Payto and VRP Scheme specific information" (Mandate — API Reference) — but the Mandate Events and Event pages do not treat VRP mandates separately: no VRP-specific statement about mandate events or `details.origin` was found in them. |
+
 ### Token.io
 
 Documents: "Token Open Banking API — Variable Recurring
 Payments" — https://reference.token.io/tag/Variable-Recurring-Payments/ ;
 "Webhooks" —
-https://developer.token.io/talkremit_rest_api_doc/content/e-rest/pis/working-with-webhooks.htm
+https://docs.token.io/products/tpp/integration-considerations/webhooks
+(Token.io's main documentation. The same content was first
+read on a partner-branded copy under
+developer.token.io/talkremit_rest_api_doc/; the quotations and
+the address were replaced with the main documentation's,
+verified there on 8 December 2026: the page lists
+`VRP_CONSENT_STATUS_CHANGED` among its webhook types, its
+Variable Recurring Payment consent example carries the
+envelope field `createdAtMs` and a `vrpConsentStatusChanged`
+object, and its examples carry a `token-signature` header.)
 
 | statement used | quoted sentence |
 |---|---|
-| The consent-status webhook | "Token.io webhooks notify you when the status changes for… Variable Recurring Payment Initiation and Variable Recurring Payment Consent Setup." (event type `VRP_CONSENT_STATUS_CHANGED`) |
+| The consent-status webhook | "When configured, Token.io webhooks notify you when the status changes for the following:" (the list includes Variable Recurring Payment Initiation and Variable Recurring Payment Consent Setup; event type `VRP_CONSENT_STATUS_CHANGED`) |
 | No revocation time; no source; no described signing scheme; no history; no retention period | Absence: the consent carries `createdDateTime` and `updatedDateTime`, neither identified as a revocation time; the webhook envelope's `createdAtMs` is the event's creation time and the payload carries no revocation time; no source field was found; a `token-signature` header appears in the examples but the signing scheme is not described on the page read; no status-change history and no retention period was found. |
 
 ### Yapily
@@ -245,3 +261,4 @@ Address: https://www.europeanpaymentscouncil.eu/sites/default/files/kb/file/2023
 | No revocation of a consent exists in the rulebook | whole document | Absence: the words "revoke" and "revocation" do not occur in the rulebook. |
 | A cancellation request for a dynamic recurring payment carries only the request reference | §2.1.2.3.2, DS-20 | "AT-A010 Reference of the payment initiation request (API resource ID contained that would be implicitly provided by the API call) (M)" — the dataset's only attribute. |
 | The effect of cancelling a dynamic recurring payment | §2.1.2.3.2, DS-20 remark | "The cancellation of a dynamic recurring payment does not cancel the previously executed transactions. It just stops the recurring payment automation on the Asset Holder's side, avoiding the execution of further transactions." |
+| Version 1.1 is the latest version found | Absence: the EPC's call for change requests for v1.1 anticipated a version 2.0 by end of 2024; no published later version was found on the publisher's site on 8 December 2026. |
